@@ -6,6 +6,10 @@ from analyzer import (
     check_complexity,
     calculate_entropy,
     check_common_patterns,
+    check_keyboard_patterns,
+    check_repeated_characters,
+    check_user_data,
+    AnalysisRateLimiter,
     score_password
 )
 from dictionary import is_common_password, load_wordlist
@@ -66,6 +70,28 @@ class TestPasswordAnalyzer(unittest.TestCase):
         # Strong password should not trigger common patterns
         self.assertFalse(check_common_patterns("MyP@ssw0rd!"))
         self.assertFalse(check_common_patterns("CorrectHorseBatteryStaple"))
+
+    def test_check_keyboard_patterns(self):
+        self.assertTrue(check_keyboard_patterns("qwerty"))
+        self.assertTrue(check_keyboard_patterns("asdfgh"))
+        self.assertTrue(check_keyboard_patterns("1qaz2wsx"))
+        self.assertFalse(check_keyboard_patterns("MyP@ssw0rd!"))
+
+    def test_check_repeated_characters(self):
+        self.assertTrue(check_repeated_characters("aaaa"))
+        self.assertTrue(check_repeated_characters("1111"))
+        self.assertFalse(check_repeated_characters("abab"))
+
+    def test_check_user_data(self):
+        user_data = {"username": "alex", "email": "alex@example.com"}
+        self.assertTrue(check_user_data("alex2024!", user_data))
+        self.assertTrue(check_user_data("myalexpwd", user_data))
+        self.assertFalse(check_user_data("CompletelyDifferent!", user_data))
+
+    def test_rate_limiter(self):
+        limiter = AnalysisRateLimiter(max_requests=1, window_seconds=60)
+        self.assertTrue(limiter.allow("client-1"))
+        self.assertFalse(limiter.allow("client-1"))
 
     def test_score_password_ten_cases(self):
         # Test and verify scores of 10 different passwords

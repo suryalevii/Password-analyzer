@@ -8,12 +8,17 @@ A simple Python command-line tool for evaluating the strength of a password base
 - character complexity
 - Shannon entropy
 - common password and weak pattern detection
+- keyboard-walk detection
+- repeated-character detection
+- checks against the user's own data when provided
 
 ## Features
 
 - Scores passwords from 0 to 100
 - Classifies results as Strong, Medium, or Weak
-- Uses a local copy of a common-password wordlist when available
+- Uses the bundled 10k wordlist plus larger SecLists wordlists when available
+- Can flag passwords that contain username or email fragments
+- Includes reusable rate-limiting and logging hooks for API-style integration
 - Includes basic unit tests
 
 ## Project Files
@@ -46,6 +51,18 @@ Run the analyzer from the project folder:
 python main.py "YourPassword123!"
 ```
 
+Optional user data checks:
+
+```bash
+python main.py "alex2024!" --username alex --email alex@example.com
+```
+
+Optional rate limiting and logging controls:
+
+```bash
+python main.py "YourPassword123!" --client-id user-123 --rate-limit 30 --rate-window 60 --log-level INFO
+```
+
 Example output:
 
 ```bash
@@ -65,4 +82,6 @@ python -m pytest tests.py
 ## Notes
 
 - The tool downloads the common password list from SecLists if the local file is missing.
+- Larger SecLists password lists such as `xato-net-10-million-passwords-100000.txt` and `xato-net-10-million-passwords-1000000.txt` are loaded when available, with graceful fallback if they cannot be fetched.
 - Passwords are evaluated heuristically, so results are meant to be informative rather than perfect.
+- Passwords are never written to the log output; only masked or summary information is recorded.
